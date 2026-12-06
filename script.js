@@ -40,6 +40,16 @@ document.addEventListener('DOMContentLoaded', () => {
         navToggle.focus();
       }
     });
+
+    document.addEventListener('click', (event) => {
+      if (
+        navMenu.classList.contains('open') &&
+        !navMenu.contains(event.target) &&
+        !navToggle.contains(event.target)
+      ) {
+        closeMenu();
+      }
+    });
   }
 
   // Header elevation & scroll-progress indicator
@@ -286,6 +296,38 @@ document.addEventListener('DOMContentLoaded', () => {
         startAutoSwipe();
       }
     });
+
+    // Touch swipe support for smartphones & tablets
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    heroTechPanel.addEventListener(
+      'touchstart',
+      (event) => {
+        if (!event.changedTouches.length) return;
+        touchStartX = event.changedTouches[0].clientX;
+        touchStartY = event.changedTouches[0].clientY;
+        stopAutoSwipe();
+      },
+      { passive: true }
+    );
+
+    heroTechPanel.addEventListener(
+      'touchend',
+      (event) => {
+        if (!event.changedTouches.length) return;
+        const deltaX = event.changedTouches[0].clientX - touchStartX;
+        const deltaY = event.changedTouches[0].clientY - touchStartY;
+
+        if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
+          const step = deltaX < 0 ? 1 : -1;
+          const nextIndex = (currentIndex + step + dots.length) % dots.length;
+          activateSlide(nextIndex);
+        }
+        startAutoSwipe();
+      },
+      { passive: true }
+    );
 
     startAutoSwipe();
   }
